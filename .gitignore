@@ -34,3 +34,5 @@ art_src/
 
 # Manuales de referencia y documentos personales: solo locales, nunca al repo
 Reglas-Expansiones-Manual/
+
+builds/
