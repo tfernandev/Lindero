@@ -31,3 +31,6 @@ test_tripo_integrated.png.import
 art/tripo-inbox/
 art/descargas/
 art_src/
+
+# Manuales de referencia y documentos personales: solo locales, nunca al repo
+Reglas-Expansiones-Manual/
