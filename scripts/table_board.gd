@@ -31,7 +31,7 @@ const HEX_SINK := {
 	2: 6.8,
 	4: 5.2,
 }
-const TOKEN_RADIUS := 17.0
+const TOKEN_RADIUS := 21.0
 # Fixed deck heights — mesh sampling buried chips in sunk stamps.
 const HEX_TOKEN_Y := {
 	0: TILE_Y + 6.8,  # madera (disc draws over canopy)
@@ -71,7 +71,7 @@ var _bound_game
 var _sun: DirectionalLight3D
 var _cam_focus := Vector3.ZERO
 var _cam_yaw := 0.0
-var _cam_pitch := deg_to_rad(48.0)
+var _cam_pitch := deg_to_rad(56.0)
 var _cam_dist := 0.0
 var _cam_base := 0.0
 var hex_mat: Dictionary = {}
@@ -100,6 +100,7 @@ var _bead: SphereMesh
 var _peg_mat: StandardMaterial3D
 var _peg_gold: StandardMaterial3D
 var _lip_wood: StandardMaterial3D
+var _piece_base: StandardMaterial3D
 var _pueblo_scene: PackedScene
 var _piece_scenes: Dictionary = {}
 var _side_wood: StandardMaterial3D
@@ -293,14 +294,15 @@ func bind(game, terrains: Array[Texture2D], lagoon: Texture2D, sea: Texture2D, f
 func fit_camera(aspect: float) -> void:
 	var half := deg_to_rad(camera.fov * 0.5)
 	var sin_p := sin(_cam_pitch)
-	var need_y := (span.y * 0.5 * sin_p + 36.0)
-	var need_x := (span.x * 0.5 + 36.0) / maxf(aspect, 0.75)
-	var need := maxf(need_y, need_x) * 1.08
+	# Tight margins: the island should fill the plate, not float in sea.
+	var need_y := (span.y * 0.5 * sin_p + 26.0)
+	var need_x := (span.x * 0.5 + 12.0) / maxf(aspect, 0.75)
+	var need := maxf(need_y, need_x) * 1.0
 	var fitted := need / tan(half)
 	var ratio := 1.0 if _cam_base < 1.0 else _cam_dist / _cam_base
 	_cam_base = fitted
 	_cam_dist = clampf(fitted * ratio, fitted * 0.38, fitted * 2.5)
-	_cam_focus = Vector3(mid.x, 3.4, mid.z - 10.0)
+	_cam_focus = Vector3(mid.x, 3.4, mid.z + 6.0)
 	_apply_camera()
 
 func set_debug_visible(on: bool) -> void:
@@ -621,7 +623,8 @@ func _token(pad_at: Vector3, number: int, font: Font) -> void:
 	collar_cyl.rings = 0
 	collar.mesh = collar_cyl
 	collar.position = Vector3(cx, base_y + 0.46, cz)
-	collar.material_override = _token_mat(Color("c9a04a"), 0.55)
+	var hot := (number == 6 or number == 8)
+	collar.material_override = _token_mat(Color("c02626") if hot else Color("c9a04a"), 0.55)
 	collar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	collar.sorting_offset = 2.4
 	add_child(collar)
@@ -643,35 +646,35 @@ func _token(pad_at: Vector3, number: int, font: Font) -> void:
 	var label := Label3D.new()
 	label.text = str(number)
 	label.font = font
-	# Bigger raster + smaller pixel_size = crisper digits at phone size.
-	label.font_size = 96
-	label.pixel_size = 0.118
-	var is_hot := (number == 6 or number == 8)
-	label.modulate = Color("c02626") if is_hot else Color("18120e")
-	label.outline_size = 8
+	# Digits fill most of the chip: they are the main info on the board and
+	# must read on a phone. Big raster keeps them sharp when zoomed in.
+	label.font_size = 160
+	label.pixel_size = 0.135
+	label.modulate = Color("c02626") if hot else Color("18120e")
+	label.outline_size = 10
 	label.outline_modulate = Color("fbf8f0")
 	label.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	label.no_depth_test = true
 	label.render_priority = 12
 	label.rotation_degrees = Vector3(-90, 0, 0)
-	label.position = Vector3(cx, base_y + 0.78, cz - 2.2)
+	label.position = Vector3(cx, base_y + 0.78, cz - 3.0)
 	add_child(label)
 
 	var count := HexGeom.pips(number)
 	if count > 0:
 		# Pips sit on their own row under the digits (they used to touch the
 		# glyph baseline and read as ".9", ".8").
-		var gap := 2.7
+		var gap := 4.2
 		var start := -float(count - 1) * gap * 0.5
 		for i in count:
 			var pip := MeshInstance3D.new()
 			var ball := SphereMesh.new()
-			ball.radius = 0.85
-			ball.height = 1.7
+			ball.radius = 1.5
+			ball.height = 3.0
 			ball.radial_segments = 10
 			ball.rings = 6
 			pip.mesh = ball
-			pip.position = Vector3(cx + start + float(i) * gap, base_y + 0.76, cz + 6.6)
+			pip.position = Vector3(cx + start + float(i) * gap, base_y + 0.76, cz + 12.2)
 			pip.material_override = _token_mat(label.modulate, 0.40)
 			pip.sorting_offset = 2.8
 			add_child(pip)
@@ -698,11 +701,44 @@ func _add_piece_glb(root: Node3D, path: String, heft: float) -> bool:
 	var radius := maxf(box.size.x, box.size.z) * 0.5
 	if radius < 0.001:
 		return true
-	var fitted := 14.5 * heft / radius
+	var fitted := 16.5 * heft / radius
 	var center := box.get_center()
 	node.scale = Vector3(fitted, fitted, fitted)
-	node.position = Vector3(-center.x * fitted, -box.position.y * fitted, -center.z * fitted)
+	node.position = Vector3(-center.x * fitted, PLINTH_LIFT + PLINTH_H - box.position.y * fitted, -center.z * fitted)
 	return true
+
+
+const PLINTH_H := 1.6
+## Terrain models rise above the board plane; the plinth must clear them.
+const PLINTH_LIFT := 3.0
+
+func _plinth(root: Node3D, player: int, heft: float) -> void:
+	var who := 0 if player <= 0 else 1
+	var r := 21.0 * heft
+	var ring := MeshInstance3D.new()
+	var ring_cyl := CylinderMesh.new()
+	ring_cyl.top_radius = r + 1.6
+	ring_cyl.bottom_radius = r + 2.0
+	ring_cyl.height = PLINTH_H * 0.7
+	ring_cyl.radial_segments = 24
+	ring_cyl.rings = 0
+	ring.mesh = ring_cyl
+	ring.position = Vector3(0, PLINTH_LIFT + PLINTH_H * 0.35, 0)
+	ring.material_override = _player_wall[who]
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(ring)
+	var disc := MeshInstance3D.new()
+	var disc_cyl := CylinderMesh.new()
+	disc_cyl.top_radius = r
+	disc_cyl.bottom_radius = r + 0.4
+	disc_cyl.height = PLINTH_H
+	disc_cyl.radial_segments = 24
+	disc_cyl.rings = 0
+	disc.mesh = disc_cyl
+	disc.position = Vector3(0, PLINTH_LIFT + PLINTH_H * 0.5, 0)
+	disc.material_override = _piece_base
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(disc)
 
 
 func _add_pueblo(root: Node3D, heft: float = 1.0) -> bool:
@@ -783,6 +819,7 @@ func _building(p: Vector2, player: int, farm: bool) -> void:
 	var piece_path := "res://models/pieces/ciudad.glb" if farm else "res://models/pieces/pueblo.glb"
 	if _add_piece_glb(root, piece_path, 1.38 if farm else 1.0):
 		_tint_piece(root, player)
+		_plinth(root, player, 1.25 if farm else 1.0)
 		return
 	if _add_pueblo(root, 1.38 if farm else 1.0):
 		return
@@ -1250,9 +1287,10 @@ func _prepare_kit() -> void:
 	_window_mat = _mat(Color("2a2420"), null, 0.55)
 	_lip_wood = _mat(Color("583c28"), null, 0.62)
 	_side_wood = _mat(Color("362216"), null, 0.82)
-	_player_mat = [_mat(Color("d97706"), null, 0.58), _mat(Color("2563eb"), null, 0.58)]
 	_road_mat = [_mat(Color("d97706"), null, 0.72), _mat(Color("2563eb"), null, 0.72)]
-	_player_wall = [_mat(Color("f2b25c"), null, 0.62), _mat(Color("6f9cf2"), null, 0.62)]
+	_player_wall = [_mat(Color("f08a1c"), null, 0.62), _mat(Color("3f7cf0"), null, 0.62)]
+	_player_mat = [_mat(Color("a84a05"), null, 0.58), _mat(Color("1c3fae"), null, 0.58)]
+	_piece_base = _mat(Color("1a1310"), null, 0.7)
 	_ghost_mat = _mat(Color(0.96, 0.94, 0.90, 0.45), null, 0.7)
 	_ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_peg_mesh = SphereMesh.new()

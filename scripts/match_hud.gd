@@ -89,7 +89,7 @@ func setup(card_tex: Array[Texture2D]) -> void:
 	_build()
 
 func top_reserve() -> float:
-	return 96.0
+	return 108.0
 
 func bottom_reserve() -> float:
 	if _open == "mano":
@@ -98,8 +98,8 @@ func bottom_reserve() -> float:
 		return 340.0
 	if _open == "trade":
 		return 360.0
-	# Sin footer: solo espacio para FAB flotante (Tirar / Listo).
-	return 56.0
+	# Sin footer: el botón flotante (Tirar / Listo) va encima del mar.
+	return 10.0
 
 func sheet_open() -> bool:
 	return _open != ""
@@ -196,7 +196,7 @@ func _build_top() -> void:
 	bar.offset_left = 12.0
 	bar.offset_right = -12.0
 	bar.offset_top = 10.0
-	bar.offset_bottom = 90.0
+	bar.offset_bottom = 102.0
 	bar.clip_contents = true
 	bar.add_theme_stylebox_override("panel", _bar_box())
 	add_child(bar)
@@ -219,7 +219,7 @@ func _build_top() -> void:
 			_show_pause(true)
 	)
 	row.add_child(menu_btn)
-	turn_label = _lab("Vos · tu turno", 15, false)
+	turn_label = _lab("Vos · tu turno", 19, false)
 	turn_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	turn_label.add_theme_color_override("font_color", GameScript.PLAYER_COLOR[0])
 	row.add_child(turn_label)
@@ -237,19 +237,19 @@ func _build_top() -> void:
 		var icon := _res_icon(i)
 		if icon != null:
 			chip.add_child(icon)
-		var lab := _lab("0" if icon != null else "%s 0" % GameScript.RES_LETTER[i], 17, false)
+		var lab := _lab("0" if icon != null else "%s 0" % GameScript.RES_LETTER[i], 22, false)
 		lab.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		lab.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		chip.add_child(lab)
 		row.add_child(chip)
 		res_labs.append(lab)
-	score_you = _lab("0/5", 16, false)
+	score_you = _lab("0/5", 21, false)
 	score_you.add_theme_color_override("font_color", GameScript.PLAYER_COLOR[0])
-	score_rival = _lab("0", 16, false)
+	score_rival = _lab("0", 21, false)
 	score_rival.add_theme_color_override("font_color", GameScript.PLAYER_COLOR[1])
 	row.add_child(_chip("Vos", score_you, GameScript.PLAYER_COLOR[0]))
 	var rival_box := _chip("Vecino", score_rival, GameScript.PLAYER_COLOR[1])
-	rival_n = _lab("", 11, false)
+	rival_n = _lab("", 12, false)
 	rival_n.add_theme_color_override("font_color", UiTheme.INK_DIM)
 	rival_n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rival_box.add_child(rival_n)
@@ -260,33 +260,33 @@ func _build_top() -> void:
 	dice_edge.set_border_width_all(1)
 	dice_edge.set_corner_radius_all(8)
 	var dice_well := Panel.new()
-	dice_well.custom_minimum_size = Vector2(52, 40)
+	dice_well.custom_minimum_size = Vector2(62, 48)
 	dice_well.add_theme_stylebox_override("panel", dice_edge)
 	var dcol := VBoxContainer.new()
 	dcol.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dcol.alignment = BoxContainer.ALIGNMENT_CENTER
 	dcol.add_theme_constant_override("separation", -4)
-	dice_label = _lab("—", 16, false)
+	dice_label = _lab("—", 21, false)
 	dice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dice_parts = _lab("", 10, false)
+	dice_parts = _lab("", 12, false)
 	dice_parts.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dice_parts.add_theme_color_override("font_color", UiTheme.INK_DIM)
 	dcol.add_child(dice_label)
 	dcol.add_child(dice_parts)
 	dice_well.add_child(dcol)
 	row.add_child(dice_well)
-	instruction_label = _lab("", 14, false)
+	instruction_label = _lab("", 18, false)
 	instruction_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	instruction_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	col.add_child(instruction_label)
-	toast_label = _lab("", 15, false)
+	toast_label = _lab("", 19, false)
 	toast_label.visible = false
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toast_label.anchor_left = 0.15
 	toast_label.anchor_right = 0.85
 	toast_label.anchor_top = 0.0
-	toast_label.offset_top = 96.0
-	toast_label.offset_bottom = 122.0
+	toast_label.offset_top = 110.0
+	toast_label.offset_bottom = 140.0
 	toast_label.add_theme_color_override("font_color", UiTheme.GOLD)
 	toast_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(toast_label)
@@ -294,18 +294,18 @@ func _build_top() -> void:
 func _build_roll_fab() -> void:
 	primary_roll = PlayfulButtonScript.new()
 	primary_roll.text = " Tirar dados"
-	primary_roll.custom_minimum_size = Vector2(200, 52)
-	primary_roll.add_theme_font_size_override("font_size", 17)
+	primary_roll.custom_minimum_size = Vector2(230, 58)
+	primary_roll.add_theme_font_size_override("font_size", 21)
 	if UiTheme.display_font != null:
 		primary_roll.add_theme_font_override("font", UiTheme.display_font)
 	primary_roll.anchor_left = 0.5
 	primary_roll.anchor_right = 0.5
 	primary_roll.anchor_top = 1.0
 	primary_roll.anchor_bottom = 1.0
-	primary_roll.offset_left = -100
-	primary_roll.offset_right = 100
-	primary_roll.offset_top = -96
-	primary_roll.offset_bottom = -44
+	primary_roll.offset_left = -115
+	primary_roll.offset_right = 115
+	primary_roll.offset_top = -74
+	primary_roll.offset_bottom = -16
 	UiIcons.apply(primary_roll, "dice", 24)
 	primary_roll.pressed.connect(func() -> void: roll_pressed.emit())
 	UiTheme.paint(primary_roll, "primary")
@@ -320,10 +320,10 @@ func _build_action_rail() -> void:
 	rail.anchor_right = 1.0
 	rail.anchor_top = 0.5
 	rail.anchor_bottom = 0.5
-	rail.offset_left = -72
+	rail.offset_left = -112
 	rail.offset_right = -12
-	rail.offset_top = -110
-	rail.offset_bottom = 110
+	rail.offset_top = -140
+	rail.offset_bottom = 140
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(0.12, 0.14, 0.11, 0.88)
 	box.border_color = UiTheme.SAGE_DEEP
@@ -344,11 +344,15 @@ func _build_action_rail() -> void:
 	rail.add_child(col)
 	for item in [["mano", "hand", "Mano"], ["build", "build", "Construir"], ["trade", "trade", "Cambiar"]]:
 		var btn: Button = PlayfulButtonScript.new()
-		btn.text = ""
+		# Icon over a word: icons alone did not say what each button opens.
+		btn.text = String(item[2])
 		btn.tooltip_text = String(item[2])
-		btn.custom_minimum_size = Vector2(48, 48)
+		btn.custom_minimum_size = Vector2(84, 74)
 		btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		UiIcons.apply(btn, String(item[1]), 26)
+		btn.add_theme_font_size_override("font_size", 14)
+		UiIcons.apply(btn, String(item[1]), 28)
+		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var id := String(item[0])
 		btn.pressed.connect(_toggle_sheet.bind(id))
 		UiTheme.paint(btn, "quiet")
@@ -358,17 +362,17 @@ func _build_action_rail() -> void:
 func _build_end_fab() -> void:
 	end_btn = PlayfulButtonScript.new()
 	end_btn.text = " Listo"
-	end_btn.custom_minimum_size = Vector2(160, 48)
-	end_btn.add_theme_font_size_override("font_size", 16)
+	end_btn.custom_minimum_size = Vector2(190, 58)
+	end_btn.add_theme_font_size_override("font_size", 20)
 	end_btn.anchor_left = 0.5
 	end_btn.anchor_right = 0.5
 	end_btn.anchor_top = 1.0
 	end_btn.anchor_bottom = 1.0
-	end_btn.offset_left = -80
-	end_btn.offset_right = 80
-	end_btn.offset_top = -96
-	end_btn.offset_bottom = -48
-	UiIcons.apply(end_btn, "check", 22)
+	end_btn.offset_left = -95
+	end_btn.offset_right = 95
+	end_btn.offset_top = -74
+	end_btn.offset_bottom = -16
+	UiIcons.apply(end_btn, "check", 26)
 	end_btn.pressed.connect(func() -> void: end_pressed.emit())
 	UiTheme.paint(end_btn, "soft")
 	add_child(end_btn)
@@ -959,7 +963,7 @@ func _show_pause(on: bool) -> void:
 func _chip(title: String, value: Label, tone: Color) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", -2)
-	var t := _lab(title, 11, false)
+	var t := _lab(title, 13, false)
 	t.add_theme_color_override("font_color", tone)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1065,7 +1069,7 @@ func _res_icon(i: int) -> TextureRect:
 	crop.region = Rect2(sz * 0.17, sz * 0.66)
 	var rect := TextureRect.new()
 	rect.texture = crop
-	rect.custom_minimum_size = Vector2(26, 26)
+	rect.custom_minimum_size = Vector2(34, 34)
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
